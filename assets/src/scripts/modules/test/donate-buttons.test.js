@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { addTrafficSource, getTrafficSource } from '../donate-buttons';
 
 const setReferrer = referrer => {
@@ -12,7 +15,7 @@ describe( 'getTrafficSource', () => {
 	} );
 
 	afterEach( () => {
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	} );
 
 	it( 'stores an external referrer and keeps it on later pages of this site', () => {
@@ -44,10 +47,10 @@ describe( 'getTrafficSource', () => {
 	} );
 
 	it( 'reports the page source when storage throws', () => {
-		jest.spyOn( Storage.prototype, 'setItem' ).mockImplementation( () => {
+		vi.spyOn( Storage.prototype, 'setItem' ).mockImplementation( () => {
 			throw new Error( 'blocked' );
 		} );
-		jest.spyOn( Storage.prototype, 'getItem' ).mockImplementation( () => {
+		vi.spyOn( Storage.prototype, 'getItem' ).mockImplementation( () => {
 			throw new Error( 'blocked' );
 		} );
 

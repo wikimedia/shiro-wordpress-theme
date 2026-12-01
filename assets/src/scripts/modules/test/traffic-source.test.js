@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { getVisitSource } from '../traffic-source';
 
 const HOST = 'wikimediafoundation.org';
