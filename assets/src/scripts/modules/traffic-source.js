@@ -13,13 +13,13 @@
  * @param {Object} visit          The page view.
  * @param {string} visit.referrer document.referrer, possibly empty.
  * @param {string} visit.search   location.search.
- * @param {string} visit.host     location.host.
+ * @param {string} visit.hostname location.hostname.
  * @return {?string} The referring hostname as the browser reports it, such as
  *                   www.google.com, or `direct` when there is no referrer.
  *                   Null when the visitor came from another page of this site,
  *                   so the caller keeps its earlier answer.
  */
-export const getVisitSource = ( { referrer, search, host } ) => {
+export const getVisitSource = ( { referrer, search, hostname } ) => {
 	const utmSource = new URLSearchParams( search ).get( 'utm_source' ) || '';
 	if ( utmSource.toLowerCase() === 'chatgpt.com' ) {
 		return 'chatgpt.com';
@@ -31,7 +31,7 @@ export const getVisitSource = ( { referrer, search, host } ) => {
 	} catch {
 		return 'direct';
 	}
-	if ( url.host === host ) {
+	if ( url.hostname === hostname ) {
 		return null;
 	}
 	return url.hostname;

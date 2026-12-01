@@ -11,11 +11,12 @@ describe( 'getVisitSource', () => {
 		[ 'a referrer with a port', 'https://example.org:8443/post', '', 'example.org' ],
 		[ 'no referrer', '', '', 'direct' ],
 		[ 'this site', `https://${ HOST }/about/`, '', null ],
+		[ 'this site on another port', `https://${ HOST }:8443/about/`, '', null ],
 		[ 'ChatGPT without a referrer', '', '?utm_source=chatgpt.com', 'chatgpt.com' ],
 		[ 'ChatGPT over another referrer', 'https://www.bing.com/', '?utm_source=ChatGPT.com', 'chatgpt.com' ],
 		[ 'ChatGPT from this site', `https://${ HOST }/about/`, '?utm_source=chatgpt.com', 'chatgpt.com' ],
 		[ 'another utm_source', '', '?utm_source=newsletter', 'direct' ],
 	] )( '%s', ( name, referrer, search, expected ) => {
-		expect( getVisitSource( { referrer, search, host: HOST } ) ).toBe( expected );
+		expect( getVisitSource( { referrer, search, hostname: HOST } ) ).toBe( expected );
 	} );
 } );
