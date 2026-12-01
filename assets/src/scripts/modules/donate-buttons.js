@@ -1,4 +1,4 @@
-import { classifyVisit } from './traffic-source';
+import { getVisitSource } from './traffic-source';
 
 const STORAGE_KEY = 'wmf_traffic_source';
 
@@ -12,7 +12,7 @@ const STORAGE_KEY = 'wmf_traffic_source';
  * @return {string} The traffic source.
  */
 const getTrafficSource = () => {
-	const current = classifyVisit( {
+	const current = getVisitSource( {
 		referrer: document.referrer,
 		search: window.location.search,
 		host: window.location.host,
