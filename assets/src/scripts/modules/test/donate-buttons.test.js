@@ -7,9 +7,13 @@ const setReferrer = referrer => {
 	Object.defineProperty( document, 'referrer', { value: referrer, configurable: true } );
 };
 
+const clearCookie = () => {
+	document.cookie = 'wmf_traffic_source=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+};
+
 describe( 'getTrafficSource', () => {
 	beforeEach( () => {
-		window.sessionStorage.clear();
+		clearCookie();
 		window.history.replaceState( null, '', '/' );
 		setReferrer( '' );
 	} );
@@ -46,13 +50,29 @@ describe( 'getTrafficSource', () => {
 		expect( getTrafficSource() ).toBe( 'direct' );
 	} );
 
-	it( 'reports the page source when storage throws', () => {
-		vi.spyOn( Storage.prototype, 'setItem' ).mockImplementation( () => {
-			throw new Error( 'blocked' );
-		} );
-		vi.spyOn( Storage.prototype, 'getItem' ).mockImplementation( () => {
-			throw new Error( 'blocked' );
-		} );
+	it( 'stores the source in a session cookie for the whole site', () => {
+		const set = vi.spyOn( document, 'cookie', 'set' );
+		setReferrer( 'https://www.google.com/' );
+		getTrafficSource();
+
+		expect( set ).toHaveBeenCalledWith( 'wmf_traffic_source=www.google.com; path=/; SameSite=Lax' );
+	} );
+
+	it( 'keeps other cookies and reads only its own', () => {
+		document.cookie = 'other=1; path=/';
+		document.cookie = 'xwmf_traffic_source=nope; path=/';
+		expect( getTrafficSource() ).toBe( 'direct' );
+
+		setReferrer( 'https://www.google.com/' );
+		getTrafficSource();
+		setReferrer( '' );
+		expect( getTrafficSource() ).toBe( 'www.google.com' );
+		expect( document.cookie ).toContain( 'other=1' );
+	} );
+
+	it( 'reports the page source when cookies are blocked', () => {
+		vi.spyOn( document, 'cookie', 'get' ).mockReturnValue( '' );
+		vi.spyOn( document, 'cookie', 'set' ).mockImplementation( () => {} );
 
 		setReferrer( 'https://www.google.com/' );
 		expect( getTrafficSource() ).toBe( 'www.google.com' );

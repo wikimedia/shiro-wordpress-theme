@@ -1,13 +1,34 @@
 import { getVisitSource } from './traffic-source';
 
-const STORAGE_KEY = 'wmf_traffic_source';
+const COOKIE_NAME = 'wmf_traffic_source';
+
+/**
+ * Read the stored traffic source from its cookie.
+ *
+ * @return {string|null} The stored source, or null when there is none.
+ */
+const readStoredSource = () => {
+	const match = document.cookie.match( new RegExp( `(?:^|;\\s*)${ COOKIE_NAME }=([^;]*)` ) );
+	return match ? decodeURIComponent( match[ 1 ] ) : null;
+};
+
+/**
+ * Store the traffic source in a session cookie. Every tab shares it, and the
+ * browser deletes it when the browser session ends.
+ *
+ * @param {string} source The traffic source.
+ */
+const storeSource = source => {
+	const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+	document.cookie = `${ COOKIE_NAME }=${ encodeURIComponent( source ) }; path=/; SameSite=Lax${ secure }`;
+};
 
 /**
  * Work out how the visitor reached the site this browser session.
  *
  * A page reached from another page of this site, or by typing the address,
- * keeps the source stored by the first page. sessionStorage throws in some
- * privacy modes, in which case each page reports its own source.
+ * keeps the source stored by the first page, in this tab or any other. With
+ * cookies blocked, each page reports its own source.
  *
  * @return {string} The traffic source.
  */
@@ -19,19 +40,11 @@ export const getTrafficSource = () => {
 	} );
 
 	if ( current && current !== 'direct' ) {
-		try {
-			window.sessionStorage.setItem( STORAGE_KEY, current );
-		} catch {
-			// Fall through to the per-page value.
-		}
+		storeSource( current );
 		return current;
 	}
 
-	try {
-		return window.sessionStorage.getItem( STORAGE_KEY ) || 'direct';
-	} catch {
-		return current || 'direct';
-	}
+	return readStoredSource() || 'direct';
 };
 
 /**
