@@ -28,7 +28,7 @@ const storeSource = source => {
  *
  * A page reached from another page of this site, or by typing the address,
  * keeps the source stored by the first page, in this tab or any other. With
- * cookies blocked, each page reports its own source.
+ * cookies blocked or unreadable, each page reports its own source.
  *
  * @return {string} The traffic source.
  */
@@ -40,11 +40,19 @@ export const getTrafficSource = () => {
 	} );
 
 	if ( current && current !== 'direct' ) {
-		storeSource( current );
+		try {
+			storeSource( current );
+		} catch {
+			// Fall through to the per-page value.
+		}
 		return current;
 	}
 
-	return readStoredSource() || 'direct';
+	try {
+		return readStoredSource() || 'direct';
+	} catch {
+		return 'direct';
+	}
 };
 
 /**

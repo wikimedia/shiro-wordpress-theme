@@ -70,6 +70,25 @@ describe( 'getTrafficSource', () => {
 		expect( document.cookie ).toContain( 'other=1' );
 	} );
 
+	it( 'reports direct when the stored cookie cannot be decoded', () => {
+		document.cookie = 'wmf_traffic_source=%E0%A4%A; path=/';
+		expect( getTrafficSource() ).toBe( 'direct' );
+	} );
+
+	it( 'reports the page source when the cookie getter and setter throw', () => {
+		const blocked = () => {
+			throw new DOMException( 'blocked', 'SecurityError' );
+		};
+		vi.spyOn( document, 'cookie', 'get' ).mockImplementation( blocked );
+		vi.spyOn( document, 'cookie', 'set' ).mockImplementation( blocked );
+
+		setReferrer( 'https://www.google.com/' );
+		expect( getTrafficSource() ).toBe( 'www.google.com' );
+
+		setReferrer( '' );
+		expect( getTrafficSource() ).toBe( 'direct' );
+	} );
+
 	it( 'reports the page source when cookies are blocked', () => {
 		vi.spyOn( document, 'cookie', 'get' ).mockReturnValue( '' );
 		vi.spyOn( document, 'cookie', 'set' ).mockImplementation( () => {} );
