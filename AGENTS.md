@@ -14,8 +14,7 @@ The pinned toolchain lives in `devbox.json`: PHP 8.4, Composer, and Node 22. Pre
 - `npm run lint:js` — `wp-scripts lint-js` over changed `.js`/`.jsx` files only (mirrors `lint:php`); does nothing when no JavaScript changed. Whole-tree linting is disabled because ESLint 9 (via `@wordpress/scripts` v34) ignores the legacy `.eslintrc`, so an unscoped scan lints minified `assets/dist` and crashes the formatter. `.eslintrc` is currently inert; the flat-config migration that restores the project's rule overrides is tracked separately.
 - `composer phpcs` — phpcs over the whole tree. `composer phpcs:changed` lints only PHP files changed against `main` (what CI and `npm run lint:php` run). `phpcbf` / `phpcbf:changed` auto-fix.
 - `npm run make-shiro-pot` — regenerate translation templates after changing translatable strings.
-
-There is no PHP or JS unit test suite; `npm test` is a stub.
+- `npm test` — JavaScript unit tests (`*.test.js`) with Vitest through `wp-scripts test-unit-js`. Import `describe`, `it`, `expect` and `vi` from `vitest`; tests run in Node unless the file starts with `// @vitest-environment jsdom`. CI runs it. There is no PHP unit test suite.
 
 ## Architecture
 
