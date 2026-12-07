@@ -42,16 +42,21 @@
 
 	@include media("<sm_desktop") {
 		// Core navigation main inner container - sibling of the button.
+		// Fixed to the viewport, from the bottom of the header to the bottom of the screen.
 		.wp-block-navigation__responsive-container.has-modal-open.is-menu-open {
-			height: calc( 100vh - var(--site-header-height, 0px) - var(--wp-admin--admin-bar--height, 0px) - 1px );
+			bottom: 0;
+			height: auto;
+			left: 0;
 			overflow: visible;
-			position: absolute;
-			top: calc( 100% + 1px );
+			position: fixed;
+			right: 0;
+			top: calc( var(--wp-admin--admin-bar--position-offset, 0px) + var(--site-header-height, 0px) + 1px );
 
 			.wp-block-navigation__responsive-close {
 				background-color: var(--wp--preset--color--black-05);
 				height: 100%;
-				overflow: hidden scroll;
+				overflow: hidden auto;
+				overscroll-behavior: contain;
 				padding-bottom: rem(100); // Allow for mobile browser controls.
 			}
 
@@ -73,10 +78,29 @@
 
 html.has-modal-open {
 	@include media("<sm_desktop") {
-		&,
-		.wp-block-navigation__responsive-container {
-			max-height: 100vh;
-			overflow: hidden;
+		max-height: 100vh;
+		overflow: hidden;
+
+		body {
+			background-color: var(--wp--preset--color--black-05);
+			overflow-x: clip; // Not a scroll container, so the sticky header stays pinned.
+		}
+
+		// Pins the admin bar and the header below it while the menu is open.
+		#wpadminbar {
+			position: fixed;
+		}
+
+		.site-header {
+			--wp-admin--admin-bar--position-offset: var(--wp-admin--admin-bar--height, 0px);
+		}
+
+		// Hides the page behind the open menu.
+		#page > .header-home,
+		#page > .header-default,
+		#content,
+		.site-footer {
+			visibility: hidden;
 		}
 	}
 }
