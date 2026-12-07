@@ -80,7 +80,11 @@ html.has-modal-open {
 	@include media("<sm_desktop") {
 		max-height: 100vh;
 		overflow: hidden;
+	}
+}
 
+html.has-modal-open:has( .primary-nav .wp-block-navigation__responsive-container.is-menu-open ) {
+	@include media("<sm_desktop") {
 		body {
 			background-color: var(--wp--preset--color--black-05);
 			overflow-x: clip; // Not a scroll container, so the sticky header stays pinned.
