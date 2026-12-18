@@ -20,7 +20,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: humanmade/sync-branches@bf3315950e8c147a5202eef0b8d564d4df051bc5 # v1.4.1
+      - uses: humanmade/sync-branches@acdffeab23983853967523dabab93d9cda303684 # v2.0.0
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FROM_BRANCH: ${{ github.head_ref }}
